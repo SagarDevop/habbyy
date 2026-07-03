@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppStore } from '../store';
 import type { Habit } from '../db';
-import { Plus, Archive, RefreshCw, Layers, Sparkles } from 'lucide-react';
+import { Plus, Archive, RefreshCw, Layers, Sparkles, Trash2 } from 'lucide-react';
 
 const CATEGORIES = ['Learning', 'Health', 'Career', 'Finance', 'Spiritual', 'Coding', 'Fitness'];
 const COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899'];
@@ -17,7 +17,10 @@ const TEMPLATES = [
 ];
 
 export default function Habits() {
-  const { habits, addHabit, archiveHabit, unarchiveHabit, updateHabit } = useAppStore();
+  const { habits, addHabit, archiveHabit, unarchiveHabit, updateHabit, deleteHabit } = useAppStore();
+
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [deleteConfirmName, setDeleteConfirmName] = useState('');
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [name, setName] = useState('');
@@ -94,6 +97,19 @@ export default function Habits() {
       playlistCompleted: Math.min(habit.playlistTotal || 0, Math.max(0, completedVal))
     };
     await updateHabit(updated);
+  };
+
+  const handleDeleteClick = (id: number, name: string) => {
+    setDeleteConfirmId(id);
+    setDeleteConfirmName(name);
+  };
+
+  const confirmDelete = async () => {
+    if (deleteConfirmId !== null) {
+      await deleteHabit(deleteConfirmId);
+      setDeleteConfirmId(null);
+      setDeleteConfirmName('');
+    }
   };
 
   return (
@@ -348,13 +364,22 @@ export default function Habits() {
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => archiveHabit(habit.id!)}
-                      className="p-1.5 text-slate-400 hover:text-amber-500 hover:bg-slate-800/80 rounded-lg transition-colors cursor-pointer"
-                      title="Archive Habit"
-                    >
-                      <Archive className="w-4 h-4" />
-                    </button>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => archiveHabit(habit.id!)}
+                        className="p-1.5 text-slate-400 hover:text-amber-500 hover:bg-slate-800/80 rounded-lg transition-colors cursor-pointer"
+                        title="Archive Habit"
+                      >
+                        <Archive className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteClick(habit.id!, habit.name)}
+                        className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-slate-800/80 rounded-lg transition-colors cursor-pointer"
+                        title="Delete Habit"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Playlist Tracker Detail Panel */}
@@ -423,15 +448,57 @@ export default function Habits() {
                     <div className="text-[9px] text-slate-500">{habit.category}</div>
                   </div>
                 </div>
-                <button
-                  onClick={() => unarchiveHabit(habit.id!)}
-                  className="p-1.5 text-slate-400 hover:text-emerald-400 hover:bg-slate-800/80 rounded-lg transition-colors cursor-pointer"
-                  title="Restore Habit"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => unarchiveHabit(habit.id!)}
+                    className="p-1.5 text-slate-400 hover:text-emerald-400 hover:bg-slate-800/80 rounded-lg transition-colors cursor-pointer"
+                    title="Restore Habit"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteClick(habit.id!, habit.name)}
+                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-slate-800/80 rounded-lg transition-colors cursor-pointer"
+                    title="Delete Habit"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmId !== null && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <Trash2 className="w-5 h-5 text-red-500" />
+              Delete Habit Blueprint?
+            </h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Are you sure you want to permanently delete <strong className="text-white">"{deleteConfirmName}"</strong>? 
+              This action is irreversible and will erase all daily logs and streak progress associated with it.
+            </p>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => {
+                  setDeleteConfirmId(null);
+                  setDeleteConfirmName('');
+                }}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              >
+                Delete Habit
+              </button>
+            </div>
           </div>
         </div>
       )}

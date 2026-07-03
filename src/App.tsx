@@ -9,6 +9,7 @@ import Achievements from './pages/Achievements';
 import Journal from './pages/Journal';
 import LifeProgress from './pages/LifeProgress';
 import Settings from './pages/Settings';
+import OnboardingGuide from './components/OnboardingGuide';
 
 import {
   LayoutDashboard,
@@ -29,6 +30,7 @@ export default function App() {
     setActiveTab,
     init,
     settings,
+    habits,
     pomodoroActive,
     tickPomodoro
   } = useAppStore();
@@ -168,6 +170,8 @@ export default function App() {
           {activeTab === 'settings' && <Settings />}
         </main>
       </div>
+
+      {!settings.hasSeenOnboarding && habits.length === 0 && <OnboardingGuide />}
     </div>
   );
 }

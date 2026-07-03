@@ -28,6 +28,7 @@ interface AppState {
   updateHabit: (habit: Habit) => Promise<void>;
   archiveHabit: (id: number) => Promise<void>;
   unarchiveHabit: (id: number) => Promise<void>;
+  deleteHabit: (id: number) => Promise<void>;
   logHabitProgress: (date: string, habitId: number, amount: number, note?: string) => Promise<boolean>;
   saveJournalEntry: (date: string, entry: string, mood: JournalEntry['mood'], rating: number) => Promise<void>;
   updateSetting: (key: string, value: any) => Promise<void>;
@@ -118,6 +119,12 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   unarchiveHabit: async (id) => {
     await db.habits.update(id, { isArchived: 0 });
+    await get().fetchData();
+  },
+
+  deleteHabit: async (id) => {
+    await db.habits.delete(id);
+    await db.dailyLogs.where('habitId').equals(id).delete();
     await get().fetchData();
   },
 

@@ -130,55 +130,8 @@ export async function initializeDatabase() {
       }
     ]);
 
-    // Inject some default habits as template examples
-    const todayStr = new Date().toISOString().split('T')[0];
-    await db.habits.bulkAdd([
-      {
-        name: 'Learn JavaScript',
-        icon: '💻',
-        color: '#f59e0b', // amber
-        goal: 2,
-        unit: 'Videos',
-        category: 'Learning',
-        difficulty: 'medium',
-        isArchived: 0,
-        createdAt: todayStr,
-        playlistTotal: 51,
-        playlistCompleted: 32
-      },
-      {
-        name: 'DSA Practice',
-        icon: '🧠',
-        color: '#3b82f6', // blue
-        goal: 2,
-        unit: 'Questions',
-        category: 'Coding',
-        difficulty: 'hard',
-        isArchived: 0,
-        createdAt: todayStr
-      },
-      {
-        name: 'Gym Session',
-        icon: '💪',
-        color: '#ef4444', // red
-        goal: 1,
-        unit: 'Session',
-        category: 'Fitness',
-        difficulty: 'medium',
-        isArchived: 0,
-        createdAt: todayStr
-      },
-      {
-        name: 'Meditation',
-        icon: '🧘',
-        color: '#10b981', // green
-        goal: 15,
-        unit: 'Minutes',
-        category: 'Spiritual',
-        difficulty: 'easy',
-        isArchived: 0,
-        createdAt: todayStr
-      }
-    ]);
+    // Start with empty habits list for onboarding
+    // The user will set up habits via onboarding step-by-step wizard
+
   }
 }
